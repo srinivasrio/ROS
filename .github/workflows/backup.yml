@@ -23,14 +23,17 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           set -euo pipefail
-          SAFE_DB_URL=$(python3 -c '
+          SAFE_DB_URL=$(python3 - <<'EOF'
           import os, urllib.parse
           url = os.environ["SUPABASE_DB_URL"].strip()
           scheme, rest = url.split("://", 1)
           userinfo, hostpart = rest.rsplit("@", 1)
           user, password = userinfo.split(":", 1)
-          print(f"{scheme}://{urllib.parse.quote(urllib.parse.unquote(user), safe=\"\")}:{urllib.parse.quote(urllib.parse.unquote(password), safe=\"\")}@{hostpart}")
-          ')
+          u = urllib.parse.quote(urllib.parse.unquote(user), safe="")
+          p = urllib.parse.quote(urllib.parse.unquote(password), safe="")
+          print(f"{scheme}://{u}:{p}@{hostpart}")
+          EOF
+          )
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H-%M-%SZ")
           BACKUP_FILE="db-backup-${TIMESTAMP}.sql.gz"
           echo "BACKUP_FILE=$BACKUP_FILE" >> "$GITHUB_ENV"
